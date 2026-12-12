@@ -1,5 +1,15 @@
 # Çivi Sayacı Telegram Botu — Kurulum
 
+> **Şu an kullanılan: GitHub sürümü, kurulum gerektirmez.**
+> `.github/workflows/telegram-bot.yml` görevi bota yazılan mesajları birkaç
+> dakikada bir kontrol eder ve cevaplar (genelde 5–15 dk içinde). Mevcut
+> `TELEGRAM_TOKEN`, `TELEGRAM_CHAT_ID` ve `RAPOR_KODU` gizli anahtarlarını
+> kullanır.
+>
+> Aşağıdaki Cloudflare kurulumu yalnızca **anında** cevap isteyenler için.
+> Cloudflare botu kurulursa GitHub'daki "Telegram Bot" görevini kapat, yoksa
+> ikisi birbirinin mesajlarını kaçırır.
+
 Bu bot Cloudflare Workers üzerinde 7/24 çalışır. Telegram'da bota yazdığın
 anda saniyeler içinde cevap verir. Cloudflare'in ücretsiz planı yeter.
 

@@ -238,7 +238,7 @@ function komutBul(metin) {
 }
 
 function veriNotu(d) {
-  if (!d.sonTelefon) return '\n\n⚠️ Telefondan henüz veri gelmedi. Çivi Sayacı\'nı açınca güncellenir.';
+  if (!d.sonTelefon) return '\n\n⚠️ Son 12 saatte telefondan yeni veri gelmedi; gösterilen, kayıtlı son durum. Çivi Sayacı\'nı açınca güncellenir.';
   const eski = Date.now() - d.sonTelefon > 3 * 3600 * 1000;
   return `\n\n${eski ? '⚠️' : '☁️'} Telefondan son veri: ${onceYaz(d.sonTelefon)}`;
 }
@@ -262,8 +262,10 @@ async function cevapUret(env, komut) {
     }
     case 'durum': {
       const gunler = Object.keys(d.days).filter(k => d.days[k].nails > 0).sort();
-      let t = 'ℹ️ Bot Durumu\n\n✅ Bot çalışıyor (7/24)\n';
-      t += d.sonTelefon ? `☁️ Telefondan son veri: ${onceYaz(d.sonTelefon)}\n` : '☁️ Telefondan henüz veri gelmedi\n';
+      let t = 'ℹ️ Bot Durumu\n\n' + (env.CALISMA === 'github'
+        ? '✅ Bot çalışıyor (GitHub, mesajlar birkaç dakikada bir kontrol edilir)\n'
+        : '✅ Bot çalışıyor (7/24)\n');
+      t += d.sonTelefon ? `☁️ Telefondan son veri: ${onceYaz(d.sonTelefon)}\n` : '☁️ Son 12 saatte telefondan yeni veri gelmedi\n';
       t += `📆 Kayıtlı çalışma günü: ${gunler.length}${gunler.length ? ` (son: ${trDate(gunler[gunler.length - 1])})` : ''}\n`;
       t += `🔔 Gece raporunu gönderen: ${env.OTOMATIK_BILDIRIM === 'acik' ? 'bu bot' : 'GitHub görevleri'}`;
       return t;
@@ -273,6 +275,15 @@ async function cevapUret(env, komut) {
 }
 
 // ---------------------------------------------------------------- Telegram
+export const KOMUTLAR = [
+  { command: 'bugun', description: 'Bugünün ara durumu' },
+  { command: 'dun', description: 'Dünün raporu' },
+  { command: 'hafta', description: 'Bu haftanın özeti' },
+  { command: 'gecenhafta', description: 'Geçen haftanın özeti' },
+  { command: 'test', description: 'Son telefon sağlık testi' },
+  { command: 'durum', description: 'Veri ne kadar güncel' },
+];
+
 async function tg(env, metot, govde) {
   const r = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/${metot}`, {
     method: 'POST',
@@ -328,16 +339,7 @@ async function kurulum(request, env) {
     allowed_updates: ['message', 'edited_message'],
     drop_pending_updates: true,
   });
-  await tg(env, 'setMyCommands', {
-    commands: [
-      { command: 'bugun', description: 'Bugünün ara durumu' },
-      { command: 'dun', description: 'Dünün raporu' },
-      { command: 'hafta', description: 'Bu haftanın özeti' },
-      { command: 'gecenhafta', description: 'Geçen haftanın özeti' },
-      { command: 'test', description: 'Son telefon sağlık testi' },
-      { command: 'durum', description: 'Veri ne kadar güncel' },
-    ],
-  });
+  await tg(env, 'setMyCommands', { commands: KOMUTLAR });
   const satirlar = [];
   satirlar.push(sonuc.ok ? '✅ Bot bağlandı. Telegram\'a dönüp bota /start yaz.' : '❌ Bağlanamadı: ' + (sonuc.description || 'TELEGRAM_TOKEN doğru mu?'));
   if (eksik.length) satirlar.push('⚠️ Eksik ayar: ' + eksik.join(', '));
@@ -392,4 +394,4 @@ export default {
 };
 
 // Testler için dışa açılanlar.
-export const _ic = { dayKey, shiftDay, isoWeek, komutBul, gunRaporu, haftaOzeti, testOzeti, hasat, bosDurum };
+export const _ic = { cevapUret, KLAVYE, dayKey, shiftDay, isoWeek, komutBul, gunRaporu, haftaOzeti, testOzeti, hasat, bosDurum };
