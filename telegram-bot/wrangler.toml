@@ -1,0 +1,15 @@
+# Bilgisayardan "npx wrangler deploy" ile yüklemek isteyenler için.
+# Cloudflare panelinden kuruyorsan bu dosyaya gerek yok (KURULUM.md'ye bak).
+name = "civi-sayaci-bot"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[[kv_namespaces]]
+binding = "VERI"
+id = "BURAYA_KV_ID_YAZ"   # npx wrangler kv namespace create VERI çıktısındaki id
+
+[triggers]
+crons = ["7 * * * *"]      # saatte bir veri hasadı (ve açıksa gece raporu)
+
+[vars]
+OTOMATIK_BILDIRIM = "kapali"   # "acik" yaparsan gece raporunu bu bot gönderir
