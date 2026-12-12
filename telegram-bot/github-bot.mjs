@@ -52,6 +52,11 @@ if (!env.TELEGRAM_TOKEN || !env.TELEGRAM_CHAT_ID || !env.RAPOR_KODU) {
   process.exit(1);
 }
 
+const ben = await tg('getMe', {});
+if (ben.ok) console.log(`Bot: @${ben.result.username} (${ben.result.first_name})`);
+const wh = await tg('getWebhookInfo', {});
+if (wh.ok && wh.result.url) console.log('Uyarı: bota bağlı bir webhook var, mesajlar oraya gidiyor.');
+
 let g = await tg('getUpdates', { timeout: 0, allowed_updates: ['message', 'edited_message'] });
 if (!g.ok && g.error_code === 409) {
   // Daha önce bir webhook (ör. Cloudflare) kurulmuşsa getUpdates çalışmaz.
