@@ -1,0 +1,47 @@
+# Çivi Sayacı — Telegram botu (komutlara cevap)
+#
+# Telegram'da bota yazdığın mesajları birkaç dakikada bir kontrol edip
+# cevaplar: /bugun, /dun, /hafta, /gecenhafta, /test, /durum.
+# Kod: telegram-bot/github-bot.mjs (komut mantığı worker.js ile ortak).
+#
+# GitHub zamanlanmış görevleri en sık 5 dakikada bir çalıştırır ve yoğun
+# saatlerde geciktirebilir; cevap genelde 5–15 dakika içinde gelir.
+#
+# Gerekli gizli anahtarlar (gece raporu göreviyle ortak):
+#   TELEGRAM_TOKEN, TELEGRAM_CHAT_ID, RAPOR_KODU
+name: Telegram Bot
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+# Üst üste binen iki çalışma aynı mesaja iki kez cevap vermesin.
+concurrency:
+  group: telegram-bot
+  cancel-in-progress: false
+
+jobs:
+  cevapla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            telegram-bot
+            data
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Mesajları cevapla
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TOPIC: ${{ secrets.RAPOR_KODU }}
+        run: node telegram-bot/github-bot.mjs
