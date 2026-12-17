@@ -1,0 +1,5 @@
+*.svg
+index.html
+preview.json
+kept/
+start.js
